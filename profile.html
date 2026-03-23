@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biscuit — Pawchart</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --amber: #D97B2A;
+      --amber-light: #F0A050;
+      --amber-pale: #FEF3E2;
+      --cream: #FDFAF5;
+      --brown-dark: #2C1A0E;
+      --brown-mid: #6B3F1A;
+      --brown-light: #A0622A;
+      --green: #3D7A5A;
+      --green-pale: #E6F4EE;
+      --red-pale: #FDECEA;
+      --red: #C0392B;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--cream);
+      color: var(--brown-dark);
+      line-height: 1.6;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Playfair Display', serif;
+      letter-spacing: -0.02em;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.02;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-size: 256px 256px;
+    }
+
+    /* Nav */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(253,250,245,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(44,26,14,0.08);
+    }
+
+    /* Buttons */
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--amber); color: #fff;
+      font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.9rem;
+      padding: 10px 22px; border-radius: 100px; border: none; cursor: pointer;
+      box-shadow: 0 3px 10px rgba(217,123,42,0.3);
+      transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.2s ease, background 0.15s ease;
+      text-decoration: none; white-space: nowrap;
+    }
+    .btn-primary:hover { background: var(--amber-light); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(217,123,42,0.35); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:focus-visible { outline: 3px solid var(--amber-light); outline-offset: 3px; }
+
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: transparent; color: var(--brown-mid);
+      font-family: 'Inter', sans-serif; font-weight: 500; font-size: 0.88rem;
+      padding: 10px 18px; border-radius: 100px;
+      border: 1.5px solid rgba(44,26,14,0.15); cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+      text-decoration: none; white-space: nowrap;
+    }
+    .btn-ghost:hover { border-color: var(--amber); background: var(--amber-pale); transform: translateY(-1px); }
+    .btn-ghost:active { transform: translateY(0); }
+    .btn-ghost:focus-visible { outline: 3px solid var(--amber-light); outline-offset: 3px; }
+
+    /* Cards */
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 2px 4px rgba(44,26,14,0.04), 0 8px 24px rgba(44,26,14,0.06), 0 0 0 1px rgba(44,26,14,0.04);
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .tab-bar::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 9px 18px; border-radius: 100px;
+      font-family: 'Inter', sans-serif; font-weight: 500; font-size: 0.875rem;
+      border: 1.5px solid transparent; cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap; background: transparent;
+      color: var(--brown-mid);
+    }
+    .tab-btn:hover { background: var(--amber-pale); color: var(--amber); }
+    .tab-btn.active {
+      background: var(--amber-pale);
+      border-color: rgba(217,123,42,0.3);
+      color: var(--amber);
+      font-weight: 600;
+    }
+    .tab-count {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: 100px;
+      font-size: 0.72rem; font-weight: 700;
+      background: rgba(217,123,42,0.15);
+      color: var(--amber);
+    }
+    .tab-btn.active .tab-count { background: var(--amber); color: #fff; }
+
+    /* Record cards */
+    .record-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      box-shadow: 0 1px 3px rgba(44,26,14,0.05), 0 4px 12px rgba(44,26,14,0.05), 0 0 0 1px rgba(44,26,14,0.04);
+      transition: transform 0.2s cubic-bezier(0.34,1.2,0.64,1), box-shadow 0.2s ease;
+      cursor: default;
+    }
+    .record-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(44,26,14,0.07), 0 12px 32px rgba(44,26,14,0.09), 0 0 0 1px rgba(44,26,14,0.05);
+    }
+
+    .record-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.72rem; font-weight: 600; padding: 3px 10px;
+      border-radius: 100px;
+    }
+    .badge-green { background: var(--green-pale); color: var(--green); }
+    .badge-amber { background: var(--amber-pale); color: var(--brown-mid); }
+    .badge-red   { background: var(--red-pale); color: var(--red); }
+    .badge-gray  { background: #f3f0ec; color: #7a6555; }
+
+    /* Stat tiles */
+    .stat-tile {
+      flex: 1; min-width: 0;
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px 24px;
+      box-shadow: 0 1px 3px rgba(44,26,14,0.04), 0 4px 12px rgba(44,26,14,0.05), 0 0 0 1px rgba(44,26,14,0.04);
+    }
+
+    /* Permissions */
+    .access-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(44,26,14,0.07);
+    }
+    .access-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .access-avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Playfair Display', serif; font-weight: 700; font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    /* Immutable lock note */
+    .immutable-note {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.7rem; color: #A89080; margin-top: 8px;
+    }
+
+    /* Section header */
+    .section-label {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: #A89080;
+      margin-bottom: 12px;
+    }
+
+    /* Mobile */
+    @media (max-width: 640px) {
+      /* Nav */
+      .nav-inner { padding: 0 16px !important; }
+      .nav-back-text { display: none; }
+      .nav-share-btn { display: none !important; }
+      .breadcrumb-sep, .breadcrumb-dog { display: none; }
+      .hide-xs { display: none; }
+
+      /* Page */
+      .page-pad { padding: 16px 16px 80px !important; }
+
+      /* Profile header */
+      .profile-header-inner { flex-direction: column; align-items: center; text-align: center; gap: 16px !important; }
+      .profile-meta-row { justify-content: center; flex-wrap: wrap; gap: 8px !important; }
+      .profile-actions { justify-content: center; flex-wrap: wrap; }
+      .profile-photo { width: 96px !important; height: 96px !important; }
+      .card { border-radius: 16px; }
+
+      /* Stats — force 2×2 grid */
+      .stats-row { flex-wrap: wrap; gap: 10px !important; }
+      .stat-tile { flex: 0 0 calc(50% - 5px) !important; min-width: 0 !important; padding: 16px !important; }
+      .stat-tile .stat-value { font-size: 1.1rem !important; }
+
+      /* Records */
+      .record-card { padding: 14px 16px; gap: 12px !important; }
+      .record-icon { width: 38px !important; height: 38px !important; border-radius: 10px !important; }
+      .record-date { display: none; }
+
+      /* Tabs */
+      .tab-bar { padding-bottom: 4px; }
+      .tab-btn { padding: 8px 14px; font-size: 0.82rem; }
+
+      /* Records card */
+      #records-card { padding: 20px 16px !important; }
+      .records-add-btn { display: none !important; }
+    }
+    @media (max-width: 400px) {
+      .stat-tile { flex: 0 0 100% !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SVG symbols -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="icon-paw" viewBox="0 0 24 24" fill="currentColor">
+    <circle cx="9" cy="4" r="2.5"/><circle cx="15" cy="4" r="2.5"/>
+    <circle cx="5.5" cy="9.5" r="2"/><circle cx="18.5" cy="9.5" r="2"/>
+    <path d="M12 22c-3.5 0-6-2.2-6-5.5 0-2.5 1.8-4 3.5-4 .7 0 1.8.5 2.5.5s1.8-.5 2.5-.5c1.7 0 3.5 1.5 3.5 4 0 3.3-2.5 5.5-6 5.5z"/>
+  </symbol>
+  <symbol id="icon-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+  </symbol>
+  <symbol id="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+  </symbol>
+  <symbol id="icon-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+  </symbol>
+  <symbol id="icon-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>
+  </symbol>
+  <symbol id="icon-medical" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+  </symbol>
+  <symbol id="icon-pill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10.5 20.5L3.5 13.5a5 5 0 017-7l7 7a5 5 0 01-7 7z"/><line x1="8.5" y1="15.5" x2="15.5" y2="8.5"/>
+  </symbol>
+  <symbol id="icon-scissors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>
+    <line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/>
+    <line x1="8.12" y1="8.12" x2="12" y2="12"/>
+  </symbol>
+  <symbol id="icon-document" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+    <polyline points="14 2 14 8 20 8"/>
+    <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+  </symbol>
+  <symbol id="icon-weight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="5" r="3"/>
+    <path d="M6.5 8h11l2 13H4.5z"/>
+    <line x1="10" y1="14" x2="14" y2="14"/>
+  </symbol>
+  <symbol id="icon-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>
+  </symbol>
+  <symbol id="icon-person" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
+  </symbol>
+  <symbol id="icon-stethoscope" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="17" cy="18" r="2.5"/>
+    <path d="M6 3v6a6 6 0 0012 0V3"/><path d="M12 15v1a2 2 0 004 0v-1"/>
+  </symbol>
+  <symbol id="icon-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+  </symbol>
+  <symbol id="icon-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="9 18 15 12 9 6"/>
+  </symbol>
+  <symbol id="icon-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/>
+  </symbol>
+  <symbol id="icon-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+    <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+  </symbol>
+  <symbol id="icon-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+  </symbol>
+</svg>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner" style="max-width:1100px;margin:0 auto;padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px;">
+    <!-- Left: logo + breadcrumb -->
+    <div style="display:flex;align-items:center;gap:16px;min-width:0;">
+      <a href="index.html" style="display:flex;align-items:center;gap:8px;text-decoration:none;flex-shrink:0;">
+        <svg width="22" height="22" style="color:var(--amber);"><use href="#icon-paw"/></svg>
+        <span style="font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700;color:var(--brown-dark);">Pawchart</span>
+      </a>
+      <span style="color:rgba(44,26,14,0.2);font-size:1rem;">/</span>
+      <a href="#" style="display:flex;align-items:center;gap:5px;text-decoration:none;color:var(--brown-mid);font-size:0.88rem;font-weight:500;transition:color 0.15s;" onmouseover="this.style.color='var(--amber)'" onmouseout="this.style.color='var(--brown-mid)'">
+        <svg width="14" height="14"><use href="#icon-arrow-left"/></svg>
+        <span class="nav-back-text">My Dogs</span>
+      </a>
+      <span style="color:rgba(44,26,14,0.2);font-size:1rem;" class="breadcrumb-sep">/</span>
+      <span style="font-size:0.88rem;font-weight:600;color:var(--brown-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" class="breadcrumb-dog">Biscuit</span>
+    </div>
+    <!-- Right: actions -->
+    <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+      <button class="btn-ghost nav-share-btn" onclick="openShareModal()">
+        <svg width="15" height="15"><use href="#icon-share"/></svg>
+        <span class="hide-xs">Share</span>
+      </button>
+      <button class="btn-primary" onclick="openAddRecord()">
+        <svg width="15" height="15"><use href="#icon-plus"/></svg>
+        Add Record
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- PREVIEW BANNER -->
+<div style="background:var(--amber-pale);border-bottom:1px solid rgba(217,123,42,0.2);padding:8px 20px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:sticky;top:60px;z-index:90;">
+  <div style="display:flex;align-items:center;gap:6px;width:max-content;margin:0 auto;max-width:100%;">
+    <span style="font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--amber);margin-right:6px;flex-shrink:0;">Preview:</span>
+    <a href="index.html" style="display:inline-flex;align-items:center;padding:5px 13px;border-radius:100px;background:#fff;border:1.5px solid rgba(217,123,42,0.25);text-decoration:none;color:var(--brown-mid);font-size:0.8rem;font-weight:500;white-space:nowrap;">Landing</a>
+    <a href="dashboard.html" style="display:inline-flex;align-items:center;padding:5px 13px;border-radius:100px;background:#fff;border:1.5px solid rgba(217,123,42,0.25);text-decoration:none;color:var(--brown-mid);font-size:0.8rem;font-weight:500;white-space:nowrap;">Dashboard</a>
+    <a href="profile.html" style="display:inline-flex;align-items:center;padding:5px 13px;border-radius:100px;background:var(--amber);border:1.5px solid var(--amber);text-decoration:none;color:#fff;font-size:0.8rem;font-weight:600;white-space:nowrap;">Dog Profile</a>
+    <a href="add-record.html" style="display:inline-flex;align-items:center;padding:5px 13px;border-radius:100px;background:#fff;border:1.5px solid rgba(217,123,42,0.25);text-decoration:none;color:var(--brown-mid);font-size:0.8rem;font-weight:500;white-space:nowrap;">Add Record</a>
+    <a href="permissions.html" style="display:inline-flex;align-items:center;padding:5px 13px;border-radius:100px;background:#fff;border:1.5px solid rgba(217,123,42,0.25);text-decoration:none;color:var(--brown-mid);font-size:0.8rem;font-weight:500;white-space:nowrap;">Permissions</a>
+  </div>
+</div>
+
+<!-- PAGE CONTENT -->
+<div style="max-width:1100px;margin:0 auto;padding:32px 32px 80px;" class="page-pad">
+
+  <!-- PROFILE HEADER CARD -->
+  <div class="card" style="padding:32px;margin-bottom:20px;background:linear-gradient(135deg,#fff 0%,var(--amber-pale) 100%);">
+    <div class="profile-header-inner" style="display:flex;align-items:center;gap:28px;">
+      <!-- Photo -->
+      <div style="position:relative;flex-shrink:0;">
+        <img
+          src="https://placehold.co/140x140/c47820/fff?text=Biscuit"
+          alt="Biscuit"
+          class="profile-photo"
+          style="width:140px;height:140px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 4px 16px rgba(44,26,14,0.15);"
+        />
+        <div style="position:absolute;bottom:4px;right:4px;width:28px;height:28px;border-radius:50%;background:#22c55e;border:3px solid #fff;display:flex;align-items:center;justify-content:center;" title="All vaccinations current">
+          <svg width="12" height="12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+      </div>
+      <!-- Info -->
+      <div style="flex:1;min-width:0;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+          <h1 style="font-size:clamp(1.7rem,3vw,2.2rem);color:var(--brown-dark);">Biscuit</h1>
+          <span class="badge badge-green">
+            <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            Vaccinations current
+          </span>
+        </div>
+        <div class="profile-meta-row" style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:16px;">
+          <span style="font-size:0.9rem;color:var(--brown-mid);">Golden Retriever</span>
+          <span style="color:rgba(44,26,14,0.2);">·</span>
+          <span style="font-size:0.9rem;color:var(--brown-mid);">4 years old</span>
+          <span style="color:rgba(44,26,14,0.2);">·</span>
+          <span style="font-size:0.9rem;color:var(--brown-mid);">Born Mar 12, 2021</span>
+          <span style="color:rgba(44,26,14,0.2);">·</span>
+          <span style="font-size:0.9rem;color:var(--brown-mid);font-family:monospace;font-size:0.82rem;background:rgba(44,26,14,0.06);padding:2px 8px;border-radius:6px;">Chip: 985141004123456</span>
+        </div>
+        <div class="profile-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="badge badge-amber">
+            <svg width="10" height="10"><use href="#icon-bell"/></svg>
+            1 reminder due soon
+          </span>
+          <span class="badge badge-gray">24 total records</span>
+          <span class="badge badge-gray">3 people with access</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK STATS -->
+  <div class="stats-row" style="display:flex;gap:12px;margin-bottom:20px;">
+    <div class="stat-tile">
+      <div style="font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:#A89080;margin-bottom:6px;">Last Vet Visit</div>
+      <div class="stat-value" style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--brown-dark);">Feb 3, 2025</div>
+      <div style="font-size:0.8rem;color:var(--brown-mid);margin-top:2px;">Dr. Chen · Annual Checkup</div>
+    </div>
+    <div class="stat-tile">
+      <div style="font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:#A89080;margin-bottom:6px;">Next Reminder</div>
+      <div class="stat-value" style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--amber);">Mar 30, 2025</div>
+      <div style="font-size:0.8rem;color:var(--brown-mid);margin-top:2px;">Heartgard — monthly dose</div>
+    </div>
+    <div class="stat-tile">
+      <div style="font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:#A89080;margin-bottom:6px;">Current Weight</div>
+      <div class="stat-value" style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--brown-dark);">65 lbs</div>
+      <div style="font-size:0.8rem;color:var(--brown-mid);margin-top:2px;">Logged Feb 3, 2025</div>
+    </div>
+    <div class="stat-tile">
+      <div style="font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:#A89080;margin-bottom:6px;">Total Records</div>
+      <div class="stat-value" style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--brown-dark);">24</div>
+      <div style="font-size:0.8rem;color:var(--brown-mid);margin-top:2px;">Since Mar 2021</div>
+    </div>
+  </div>
+
+  <!-- RECORDS SECTION -->
+  <div class="card" style="padding:28px;" id="records-card">
+    <!-- Tab bar + add button row -->
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap;">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="filterTab(this,'all')">
+          All <span class="tab-count">8</span>
+        </button>
+        <button class="tab-btn" onclick="filterTab(this,'vet')">
+          <svg width="14" height="14"><use href="#icon-medical"/></svg>
+          Vet Visits <span class="tab-count">2</span>
+        </button>
+        <button class="tab-btn" onclick="filterTab(this,'vaccine')">
+          <svg width="14" height="14"><use href="#icon-shield-check"/></svg>
+          Vaccinations <span class="tab-count">3</span>
+        </button>
+        <button class="tab-btn" onclick="filterTab(this,'medication')">
+          <svg width="14" height="14"><use href="#icon-pill"/></svg>
+          Medications <span class="tab-count">1</span>
+        </button>
+        <button class="tab-btn" onclick="filterTab(this,'grooming')">
+          <svg width="14" height="14"><use href="#icon-scissors"/></svg>
+          Grooming <span class="tab-count">1</span>
+        </button>
+        <button class="tab-btn" onclick="filterTab(this,'document')">
+          <svg width="14" height="14"><use href="#icon-document"/></svg>
+          Documents <span class="tab-count">1</span>
+        </button>
+      </div>
+      <button class="btn-primary records-add-btn" onclick="openAddRecord()" style="flex-shrink:0;">
+        <svg width="14" height="14"><use href="#icon-plus"/></svg>
+        Add Record
+      </button>
+    </div>
+
+    <!-- Record timeline -->
+    <div style="display:flex;flex-direction:column;gap:12px;" id="record-list">
+
+      <!-- Vaccination -->
+      <div class="record-card" data-type="vaccine">
+        <div class="record-icon" style="background:#E8F5EE;color:#3D7A5A;">
+          <svg width="22" height="22"><use href="#icon-shield-check"/></svg>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+            <span style="font-weight:600;font-size:0.95rem;color:var(--brown-dark);">Rabies Vaccination</span>
+            <span class="badge badge-green">Current</span>
+          </div>
+          <div style="font-size:0.83rem;color:var(--brown-mid);margin-bottom:4px;">Dr. Chen · Sunrise Animal Hospital</div>
+          <div style="font-size:0.8rem;color:#A89080;">Due for renewal: Mar 2028</div>
+          <div class="immutable-note">
+            <svg width="11" height="11"><use href="#icon-lock"/></svg>
+            Logged Mar 15, 2025 — cannot be edited
+          </div>
+        </div>
+        <div class="record-date" style="text-align:right;flex-shrink:0;">
+          <div style="font-size:0.78rem;font-weight:600;color:var(--brown-mid);">Mar 15</div>
+          <div style="font-size:0.72rem;color:#A89080;">2025</div>
+        </div>
+      </div>
+
+      <!-- Vet visit -->
+      <div class="record-card" data-type="vet">
+        <div class="record-icon" style="background:var(--amber-pale);color:var(--amber);">
+          <svg width="22" height="22"><use href="#icon-medical"/></svg>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+            <span style="font-weight:600;font-size:0.95rem;color:var(--brown-dark);">Annual Wellness Checkup</span>
+            <span class="badge badge-gray">Completed</span>
+          </div>
+          <div style="font-size:0.83rem;color:var(--brown-mid);margin-bottom:4px;">Dr. Chen · Sunrise Animal Hospital</div>
+          <div style="font-size:0.8rem;color:#A89080;">Notes: Healthy overall. Weight 65 lbs. No concerns flagged.</div>
+          <div class="immutable-note">
+            <svg width="11" height="11"><use href="#icon-lock"/></svg>
+            Logged Feb 3, 2025 — cannot be edited
+          </div>
+        </div>
+        <div class="record-date" style="text-align:right;flex-shrink:0;">
+          <div style="font-size:0.78rem;font-weight:600;color:var(--brown-mid);">Feb 3</div>
+          <div style="font-size:0.72rem;color:#A89080;">2025</div>
+        </div>
+      </div>
+
+      <!-- Grooming -->
+      <div class="record-card" data-type="grooming">
+        <div class="record-icon" style="background:#F3ECF8;color:#8B5AA8;">
+          <svg width="22" height="22"><use href="#icon-scissors"/></svg>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+            <span style="font-weight:600;font-size:0.95rem;color:var(--brown-dark);">Full Groom</span>
+            <span class="badge badge-gray">Completed</span>
+          </div>
+          <div style="font-size:0.83rem;color:var(--brown-mid);margin-bottom:4px;">Paws &amp; Claws Grooming Studio</div>
+          <div style="font-size:0.8rem;color:#A89080;">Bath, blow-dry, trim, nail clip, ear clean.</div>
+          <div class="immutable-note">
+            <svg width="11" height="11"><use href="#icon-lock"/></svg>
+            Logged Feb 20, 2025 — cannot be edited
+          </div>
+        </div>
+        <div class="record-date" style="text-align:right;flex-shrink:0;">
+          <div style="font-size:0.78rem;font-weight:600;color:var(--brown-mid);">Feb 20</div>
+          <div style="font-size:0.72rem;color:#A89080;">2025</div>
+        </div>
+      </div>
+
+      <!-- Medication -->
+      <div class="record-card" data-type="medication">
+        <div class="record-icon" style="background:#E8F0F8;color:#2D6A9F;">
+          <svg width="22" height="22"><use href="#icon-pill"/></svg>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+            <span style="font-weight:600;font-size:0.95rem;color:var(--brown-dark);">Heartgard Plus (Monthly)</span>
+            <span class="badge badge-amber">Due Mar 30</span>
+          </div>
+          <div style="font-size:0.83rem;color:var(--brown-mid);margin-bottom:4px;">Prescribed by Dr. Chen · Heartworm prevention</div>
+          <div style="font-size:0.8rem;color:#A89080;">Dosage: 1 chewable tablet monthly. Weight 51–100 lbs.</div>
+          <div class="immutable-note">
+            <svg width="11" height="11"><use href="#icon-lock"/></svg>
+            Logged Jan 30, 2025 — cannot be edited
+          </div>
+        </div>
+        <div class="record-date" style="text-align:right;flex-shrink:0;">
+          <div style="font-size:0.78rem;font-weight:600;color:var(--amber);">Mar 30</div>
+          <div style="font-size:0.72rem;color:#A89080;">due</div>
+        </div>
+      </div>
+
+      <!-- Vaccine 2 -->
+      <div class="record-card" data-type="vaccine">
+        <div class="record-icon" style="background:#E8F5EE;color:#3D7A5A;">
+          <svg width="22" height="22"><use href="#icon-shield-check"/></svg>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+            <span style="font-weight:600;font-size:0.95rem;color:var(--brown-dark);">Bordetella (Kennel Cough)</span>
+            <span class="badge badge-green">Current</span>
+          </div>
+          <div style="font-size:0.83rem;color:var(--brown-mid);margin-bottom:4px;">Dr. Chen · Sunrise Animal Hospital</div>
+          <div style="font-size:0.8rem;color:#A89080;">Due for renewal: Jan 2026</div>
+          <div class="immutable-note">
+            <svg width="11" height="11"><use href="#icon-lock"/></svg>
+            Logged Jan 10, 2025 — cannot be edited
+          </div>
+        </div>
+        <div class="record-date" style="text-align:right;flex-shrink:0;">
+          <div style="font-size:0.78rem;font-weight:600;color:var(--brown-mid);">Jan 10</div>
+          <div style="font-size:0.72rem;color:#A89080;">2025</div>
+        </div>
+      </div>
+
+      <!-- Vet visit 2 -->
+      <div class="record-card" data-type="vet">
+        <div class="record-icon" style="background:var(--amber-pale);color:var(--amber);">
+          <svg width="22" height="22"><use href="#icon-medical"/></svg>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+            <span style="font-weight:600;font-size:0.95rem;color:var(--brown-dark);">Ear Infection Treatment</span>
+            <span class="badge badge-gray">Resolved</span>
+          </div>
+          <div style="font-size:0.83rem;color:var(--brown-mid);margin-bottom:4px;">Dr. Chen · Sunrise Animal Hospital</div>
+          <div style="font-size:0.8rem;color:#A89080;">Otitis externa, left ear. Prescribed Otomax drops × 7 days.</div>
+          <div class="immutable-note">
+            <svg width="11" height="11"><use href="#icon-lock"/></svg>
+            Logged Nov 12, 2024 — cannot be edited
+          </div>
+        </div>
+        <div class="record-date" style="text-align:right;flex-shrink:0;">
+          <div style="font-size:0.78rem;font-weight:600;color:var(--brown-mid);">Nov 12</div>
+          <div style="font-size:0.72rem;color:#A89080;">2024</div>
+        </div>
+      </div>
+
+      <!-- Vaccine 3 -->
+      <div class="record-card" data-type="vaccine">
+        <div class="record-icon" style="background:#E8F5EE;color:#3D7A5A;">
+          <svg width="22" height="22"><use href="#icon-shield-check"/></svg>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+            <span style="font-weight:600;font-size:0.95rem;color:var(--brown-dark);">DHPP (Distemper, Parvo)</span>
+            <span class="badge badge-green">Current</span>
+          </div>
+          <div style="font-size:0.83rem;color:var(--brown-mid);margin-bottom:4px;">Dr. Chen · Sunrise Animal Hospital</div>
+          <div style="font-size:0.8rem;color:#A89080;">Due for renewal: Sep 2027 (3-year booster)</div>
+          <div class="immutable-note">
+            <svg width="11" height="11"><use href="#icon-lock"/></svg>
+            Logged Sep 5, 2024 — cannot be edited
+          </div>
+        </div>
+        <div class="record-date" style="text-align:right;flex-shrink:0;">
+          <div style="font-size:0.78rem;font-weight:600;color:var(--brown-mid);">Sep 5</div>
+          <div style="font-size:0.72rem;color:#A89080;">2024</div>
+        </div>
+      </div>
+
+      <!-- Document -->
+      <div class="record-card" data-type="document">
+        <div class="record-icon" style="background:#F0EDE8;color:#6B5B4E;">
+          <svg width="22" height="22"><use href="#icon-document"/></svg>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+            <span style="font-weight:600;font-size:0.95rem;color:var(--brown-dark);">Adoption Certificate</span>
+            <span class="badge badge-gray">PDF</span>
+          </div>
+          <div style="font-size:0.83rem;color:var(--brown-mid);margin-bottom:4px;">Golden Hearts Rescue · Atlanta, GA</div>
+          <div style="font-size:0.8rem;color:#A89080;">Original adoption paperwork and transfer of ownership.</div>
+          <div class="immutable-note">
+            <svg width="11" height="11"><use href="#icon-lock"/></svg>
+            Logged Mar 14, 2021 — cannot be edited
+          </div>
+        </div>
+        <div class="record-date" style="text-align:right;flex-shrink:0;">
+          <div style="font-size:0.78rem;font-weight:600;color:var(--brown-mid);">Mar 14</div>
+          <div style="font-size:0.72rem;color:#A89080;">2021</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ACCESS & PERMISSIONS -->
+  <div class="card" style="padding:28px;margin-top:20px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div class="section-label">Access & Permissions</div>
+        <h3 style="font-size:1.1rem;color:var(--brown-dark);">Who can see Biscuit's record</h3>
+      </div>
+      <button class="btn-ghost" onclick="openShareModal()">
+        <svg width="14" height="14"><use href="#icon-share"/></svg>
+        Invite someone
+      </button>
+    </div>
+
+    <div>
+      <!-- Owner -->
+      <div class="access-row">
+        <div class="access-avatar" style="background:var(--amber-pale);color:var(--amber);">Y</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-weight:600;font-size:0.9rem;color:var(--brown-dark);">You</div>
+          <div style="font-size:0.8rem;color:var(--brown-mid);">yourname@email.com</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="badge badge-amber">Owner</span>
+          <span style="font-size:0.78rem;color:#A89080;">Full access</span>
+        </div>
+      </div>
+      <!-- Vet -->
+      <div class="access-row">
+        <div class="access-avatar" style="background:#E8F5EE;color:var(--green);">C</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-weight:600;font-size:0.9rem;color:var(--brown-dark);">Dr. Amy Chen</div>
+          <div style="font-size:0.8rem;color:var(--brown-mid);">dr.chen@sunriseanimals.com</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="badge badge-green">Vet</span>
+          <span style="font-size:0.78rem;color:#A89080;">Read + write records</span>
+        </div>
+      </div>
+      <!-- Sitter -->
+      <div class="access-row">
+        <div class="access-avatar" style="background:#F3ECF8;color:#8B5AA8;">S</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-weight:600;font-size:0.9rem;color:var(--brown-dark);">Sarah Martinez</div>
+          <div style="font-size:0.8rem;color:var(--brown-mid);">sarah.m@email.com</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="badge badge-gray">Sitter</span>
+          <span style="font-size:0.78rem;color:#A89080;">Read only</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MOBILE FAB -->
+<button onclick="openAddRecord()" id="mobile-fab" style="display:none;position:fixed;bottom:24px;right:20px;z-index:200;background:var(--amber);color:#fff;border:none;border-radius:100px;padding:14px 22px;font-family:'Inter',sans-serif;font-weight:600;font-size:0.95rem;box-shadow:0 4px 20px rgba(217,123,42,0.45);cursor:pointer;align-items:center;gap:8px;transition:transform 0.2s cubic-bezier(0.34,1.56,0.64,1),box-shadow 0.2s ease;">
+  <svg width="16" height="16"><use href="#icon-plus"/></svg>
+  Add Record
+</button>
+
+<!-- ADD RECORD MODAL -->
+<div id="add-record-modal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(44,26,14,0.4);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;" onclick="closeAddRecord(event)">
+  <div style="background:#fff;border-radius:24px;padding:36px;max-width:480px;width:100%;box-shadow:0 24px 80px rgba(44,26,14,0.2);" onclick="event.stopPropagation()">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+      <h2 style="font-size:1.4rem;color:var(--brown-dark);">Add a Record</h2>
+      <button onclick="closeAddRecord()" style="background:none;border:none;cursor:pointer;color:#A89080;padding:4px;border-radius:8px;display:flex;align-items:center;justify-content:center;" onmouseover="this.style.background='var(--amber-pale)'" onmouseout="this.style.background='none'">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <p style="font-size:0.9rem;color:var(--brown-mid);margin-bottom:24px;line-height:1.6;">Choose the type of record you'd like to log for <strong>Biscuit</strong>.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <button style="padding:16px;border-radius:14px;border:1.5px solid rgba(44,26,14,0.1);background:#fff;cursor:pointer;text-align:left;transition:border-color 0.15s,background 0.15s;" onmouseover="this.style.borderColor='var(--amber)';this.style.background='var(--amber-pale)'" onmouseout="this.style.borderColor='rgba(44,26,14,0.1)';this.style.background='#fff'">
+        <div style="width:36px;height:36px;border-radius:10px;background:#E8F5EE;display:flex;align-items:center;justify-content:center;color:#3D7A5A;margin-bottom:10px;">
+          <svg width="18" height="18"><use href="#icon-shield-check"/></svg>
+        </div>
+        <div style="font-weight:600;font-size:0.88rem;color:var(--brown-dark);">Vaccination</div>
+        <div style="font-size:0.78rem;color:var(--brown-mid);margin-top:2px;">Vaccines & boosters</div>
+      </button>
+      <button style="padding:16px;border-radius:14px;border:1.5px solid rgba(44,26,14,0.1);background:#fff;cursor:pointer;text-align:left;transition:border-color 0.15s,background 0.15s;" onmouseover="this.style.borderColor='var(--amber)';this.style.background='var(--amber-pale)'" onmouseout="this.style.borderColor='rgba(44,26,14,0.1)';this.style.background='#fff'">
+        <div style="width:36px;height:36px;border-radius:10px;background:var(--amber-pale);display:flex;align-items:center;justify-content:center;color:var(--amber);margin-bottom:10px;">
+          <svg width="18" height="18"><use href="#icon-medical"/></svg>
+        </div>
+        <div style="font-weight:600;font-size:0.88rem;color:var(--brown-dark);">Vet Visit</div>
+        <div style="font-size:0.78rem;color:var(--brown-mid);margin-top:2px;">Checkups & treatments</div>
+      </button>
+      <button style="padding:16px;border-radius:14px;border:1.5px solid rgba(44,26,14,0.1);background:#fff;cursor:pointer;text-align:left;transition:border-color 0.15s,background 0.15s;" onmouseover="this.style.borderColor='var(--amber)';this.style.background='var(--amber-pale)'" onmouseout="this.style.borderColor='rgba(44,26,14,0.1)';this.style.background='#fff'">
+        <div style="width:36px;height:36px;border-radius:10px;background:#E8F0F8;display:flex;align-items:center;justify-content:center;color:#2D6A9F;margin-bottom:10px;">
+          <svg width="18" height="18"><use href="#icon-pill"/></svg>
+        </div>
+        <div style="font-weight:600;font-size:0.88rem;color:var(--brown-dark);">Medication</div>
+        <div style="font-size:0.78rem;color:var(--brown-mid);margin-top:2px;">Prescriptions & doses</div>
+      </button>
+      <button style="padding:16px;border-radius:14px;border:1.5px solid rgba(44,26,14,0.1);background:#fff;cursor:pointer;text-align:left;transition:border-color 0.15s,background 0.15s;" onmouseover="this.style.borderColor='var(--amber)';this.style.background='var(--amber-pale)'" onmouseout="this.style.borderColor='rgba(44,26,14,0.1)';this.style.background='#fff'">
+        <div style="width:36px;height:36px;border-radius:10px;background:#F3ECF8;display:flex;align-items:center;justify-content:center;color:#8B5AA8;margin-bottom:10px;">
+          <svg width="18" height="18"><use href="#icon-scissors"/></svg>
+        </div>
+        <div style="font-weight:600;font-size:0.88rem;color:var(--brown-dark);">Grooming</div>
+        <div style="font-size:0.78rem;color:var(--brown-mid);margin-top:2px;">Baths, trims & nails</div>
+      </button>
+      <button style="padding:16px;border-radius:14px;border:1.5px solid rgba(44,26,14,0.1);background:#fff;cursor:pointer;text-align:left;transition:border-color 0.15s,background 0.15s;" onmouseover="this.style.borderColor='var(--amber)';this.style.background='var(--amber-pale)'" onmouseout="this.style.borderColor='rgba(44,26,14,0.1)';this.style.background='#fff'">
+        <div style="width:36px;height:36px;border-radius:10px;background:#F0EDE8;display:flex;align-items:center;justify-content:center;color:#6B5B4E;margin-bottom:10px;">
+          <svg width="18" height="18"><use href="#icon-document"/></svg>
+        </div>
+        <div style="font-weight:600;font-size:0.88rem;color:var(--brown-dark);">Document</div>
+        <div style="font-size:0.78rem;color:var(--brown-mid);margin-top:2px;">Upload files & PDFs</div>
+      </button>
+      <button style="padding:16px;border-radius:14px;border:1.5px solid rgba(44,26,14,0.1);background:#fff;cursor:pointer;text-align:left;transition:border-color 0.15s,background 0.15s;" onmouseover="this.style.borderColor='var(--amber)';this.style.background='var(--amber-pale)'" onmouseout="this.style.borderColor='rgba(44,26,14,0.1)';this.style.background='#fff'">
+        <div style="width:36px;height:36px;border-radius:10px;background:#F5F0E8;display:flex;align-items:center;justify-content:center;color:#8B6914;margin-bottom:10px;">
+          <svg width="18" height="18"><use href="#icon-weight"/></svg>
+        </div>
+        <div style="font-weight:600;font-size:0.88rem;color:var(--brown-dark);">Weight</div>
+        <div style="font-size:0.78rem;color:var(--brown-mid);margin-top:2px;">Log weight over time</div>
+      </button>
+    </div>
+    <p style="font-size:0.75rem;color:#A89080;margin-top:20px;text-align:center;">
+      <svg width="11" height="11" style="display:inline;vertical-align:middle;margin-right:3px;"><use href="#icon-lock"/></svg>
+      Records are permanent and cannot be edited once saved.
+    </p>
+  </div>
+</div>
+
+<!-- SHARE MODAL -->
+<div id="share-modal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(44,26,14,0.4);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;" onclick="closeShareModal(event)">
+  <div style="background:#fff;border-radius:24px;padding:36px;max-width:440px;width:100%;box-shadow:0 24px 80px rgba(44,26,14,0.2);" onclick="event.stopPropagation()">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <h2 style="font-size:1.4rem;color:var(--brown-dark);">Share Biscuit's Profile</h2>
+      <button onclick="closeShareModal()" style="background:none;border:none;cursor:pointer;color:#A89080;padding:4px;border-radius:8px;display:flex;" onmouseover="this.style.background='var(--amber-pale)'" onmouseout="this.style.background='none'">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <p style="font-size:0.88rem;color:var(--brown-mid);margin-bottom:24px;">Invite someone to view or contribute to Biscuit's health record.</p>
+    <div style="margin-bottom:16px;">
+      <label style="font-size:0.82rem;font-weight:600;color:var(--brown-dark);display:block;margin-bottom:6px;">Email address</label>
+      <input type="email" placeholder="vet@clinic.com" style="width:100%;padding:12px 16px;border-radius:12px;border:1.5px solid rgba(44,26,14,0.15);font-family:'Inter',sans-serif;font-size:0.9rem;color:var(--brown-dark);outline:none;background:#fff;" onfocus="this.style.borderColor='var(--amber)'" onblur="this.style.borderColor='rgba(44,26,14,0.15)'" />
+    </div>
+    <div style="margin-bottom:24px;">
+      <label style="font-size:0.82rem;font-weight:600;color:var(--brown-dark);display:block;margin-bottom:8px;">Access level</label>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <label style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1.5px solid rgba(44,26,14,0.1);cursor:pointer;">
+          <input type="radio" name="access" value="vet" style="accent-color:var(--amber);" />
+          <div>
+            <div style="font-weight:600;font-size:0.88rem;color:var(--brown-dark);">Vet — Read &amp; write records</div>
+            <div style="font-size:0.78rem;color:var(--brown-mid);">Can view all records and add new ones</div>
+          </div>
+        </label>
+        <label style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1.5px solid rgba(44,26,14,0.1);cursor:pointer;">
+          <input type="radio" name="access" value="sitter" checked style="accent-color:var(--amber);" />
+          <div>
+            <div style="font-weight:600;font-size:0.88rem;color:var(--brown-dark);">Sitter — View only</div>
+            <div style="font-size:0.78rem;color:var(--brown-mid);">Can view records but cannot add or edit</div>
+          </div>
+        </label>
+      </div>
+    </div>
+    <button class="btn-primary" style="width:100%;justify-content:center;padding:14px;">
+      <svg width="15" height="15"><use href="#icon-share"/></svg>
+      Send Invite
+    </button>
+  </div>
+</div>
+
+<script>
+  // Tab filtering
+  function filterTab(btn, type) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.record-card').forEach(card => {
+      card.style.display = (type === 'all' || card.dataset.type === type) ? 'flex' : 'none';
+    });
+  }
+
+  // Add Record modal
+  function openAddRecord() {
+    const m = document.getElementById('add-record-modal');
+    m.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+  function closeAddRecord(e) {
+    if (!e || e.target === document.getElementById('add-record-modal')) {
+      document.getElementById('add-record-modal').style.display = 'none';
+      document.body.style.overflow = '';
+    }
+  }
+
+  // Share modal
+  function openShareModal() {
+    const m = document.getElementById('share-modal');
+    m.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+  function closeShareModal(e) {
+    if (!e || e.target === document.getElementById('share-modal')) {
+      document.getElementById('share-modal').style.display = 'none';
+      document.body.style.overflow = '';
+    }
+  }
+
+  // Show mobile FAB on small screens
+  (function() {
+    const fab = document.getElementById('mobile-fab');
+    function check() {
+      fab.style.display = window.innerWidth <= 640 ? 'flex' : 'none';
+    }
+    check();
+    window.addEventListener('resize', check);
+  })();
+</script>
+</body>
+</html>

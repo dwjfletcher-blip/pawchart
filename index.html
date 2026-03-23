@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pawchart — The Complete Health Record for Your Dog</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --amber: #D97B2A;
+      --amber-light: #F0A050;
+      --amber-pale: #FEF3E2;
+      --cream: #FDFAF5;
+      --brown-dark: #2C1A0E;
+      --brown-mid: #6B3F1A;
+      --brown-light: #A0622A;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--cream);
+      color: var(--brown-dark);
+      line-height: 1.7;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Playfair Display', serif;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-size: 256px 256px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--amber);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 14px 32px;
+      border-radius: 100px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(217,123,42,0.3), 0 1px 3px rgba(217,123,42,0.2);
+      transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.2s ease, background 0.15s ease;
+      text-decoration: none;
+    }
+    .btn-primary:hover { background: var(--amber-light); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(217,123,42,0.35), 0 2px 6px rgba(217,123,42,0.2); }
+    .btn-primary:active { transform: translateY(0); box-shadow: 0 2px 8px rgba(217,123,42,0.25); }
+    .btn-primary:focus-visible { outline: 3px solid var(--amber-light); outline-offset: 3px; }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      color: var(--brown-dark);
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      font-size: 1rem;
+      padding: 14px 28px;
+      border-radius: 100px;
+      border: 1.5px solid rgba(44,26,14,0.2);
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1), border-color 0.15s ease, background 0.15s ease;
+      text-decoration: none;
+    }
+    .btn-secondary:hover { border-color: var(--amber); background: var(--amber-pale); transform: translateY(-1px); }
+    .btn-secondary:active { transform: translateY(0); }
+    .btn-secondary:focus-visible { outline: 3px solid var(--amber-light); outline-offset: 3px; }
+
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 2px 4px rgba(44,26,14,0.04), 0 8px 24px rgba(44,26,14,0.06), 0 0 0 1px rgba(44,26,14,0.04);
+    }
+
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(253,250,245,0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(44,26,14,0.08);
+    }
+
+    .hero-bg {
+      background:
+        radial-gradient(ellipse 80% 60% at 60% 0%, rgba(240,160,80,0.15) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 10% 80%, rgba(217,123,42,0.08) 0%, transparent 60%),
+        var(--cream);
+    }
+
+    .icon-wrap {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--amber-pale);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-num {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--amber);
+      color: #fff;
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .waitlist-input {
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      padding: 14px 20px;
+      border-radius: 100px;
+      border: 1.5px solid rgba(44,26,14,0.15);
+      background: #fff;
+      color: var(--brown-dark);
+      outline: none;
+      width: 100%;
+      max-width: 320px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .waitlist-input::placeholder { color: #A89080; }
+    .waitlist-input:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(217,123,42,0.12); }
+
+    .badge {
+      display: inline-block;
+      background: var(--amber-pale);
+      color: var(--brown-mid);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 100px;
+      border: 1px solid rgba(217,123,42,0.2);
+    }
+
+    .testimonial {
+      position: relative;
+      padding-left: 24px;
+    }
+    .testimonial::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 4px; bottom: 4px;
+      width: 3px;
+      border-radius: 2px;
+      background: var(--amber);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.34,1.2,0.64,1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @keyframes heroReveal {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .hero-badge { animation: heroReveal 0.6s cubic-bezier(0.34,1.2,0.64,1) 0.1s both; }
+    .hero-h1    { animation: heroReveal 0.7s cubic-bezier(0.34,1.2,0.64,1) 0.25s both; }
+    .hero-sub   { animation: heroReveal 0.7s cubic-bezier(0.34,1.2,0.64,1) 0.4s both; }
+    .hero-ctas  { animation: heroReveal 0.7s cubic-bezier(0.34,1.2,0.64,1) 0.55s both; }
+    .hero-note  { animation: heroReveal 0.6s ease 0.7s both; }
+    .hero-card  { animation: heroReveal 0.8s cubic-bezier(0.34,1.2,0.64,1) 0.75s both; }
+
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0px); }
+      50%       { transform: translateY(-10px); }
+    }
+    .float-card { animation: floatCard 6s ease-in-out infinite; }
+
+    @keyframes pulseRing {
+      0%   { transform: scale(1);   opacity: 0.5; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+    .pulse-ring  { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--amber); animation: pulseRing 3s ease-out infinite; }
+    .pulse-ring-2 { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--amber); animation: pulseRing 3s ease-out 1s infinite; }
+
+    @keyframes pawDrift {
+      0%   { transform: translateY(0) rotate(0deg) scale(1); opacity: 0; }
+      10%  { opacity: 0.35; }
+      90%  { opacity: 0.1; }
+      100% { transform: translateY(-110vh) rotate(360deg) scale(0.5); opacity: 0; }
+    }
+    .paw-particle {
+      position: absolute;
+      bottom: -20px;
+      pointer-events: none;
+      animation: pawDrift linear infinite;
+      opacity: 0;
+      color: var(--amber);
+    }
+
+    @keyframes marqueeScroll {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    .marquee-track { animation: marqueeScroll 28s linear infinite; }
+
+    .gradient-text {
+      background: linear-gradient(135deg, var(--amber) 0%, #E07030 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .profile-mock {
+      background: #fff;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 4px 8px rgba(44,26,14,0.06), 0 20px 60px rgba(44,26,14,0.12), 0 0 0 1px rgba(44,26,14,0.06);
+    }
+
+    /* ── Mobile ── */
+    @media (max-width: 640px) {
+      .nav-links { display: none !important; }
+      #preview-menu-wrap { display: none !important; }
+      .hero-bg { padding: 80px 20px 60px !important; }
+      .hero-floating-badge { display: none !important; }
+      .section-pad { padding: 72px 20px !important; }
+      .social-divider { display: none !important; }
+      .social-proof-inner { gap: 20px !important; }
+      .footer-inner { flex-direction: column !important; align-items: flex-start !important; }
+      .nav-inner { padding: 0 20px !important; }
+      .hero-card { max-width: 100% !important; margin-top: 48px !important; }
+    }
+    @media (max-width: 480px) {
+      .hero-ctas { flex-direction: column !important; align-items: stretch !important; }
+      .hero-ctas a { justify-content: center; }
+      .waitlist-form { flex-direction: column !important; align-items: stretch !important; }
+      .waitlist-input { max-width: 100% !important; }
+    }
+    /* preview strip always visible on landing */
+  </style>
+</head>
+<body>
+
+<!-- SVG symbol library -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Paw print -->
+  <symbol id="icon-paw" viewBox="0 0 24 24" fill="currentColor">
+    <circle cx="9" cy="4" r="2.5"/>
+    <circle cx="15" cy="4" r="2.5"/>
+    <circle cx="5.5" cy="9.5" r="2"/>
+    <circle cx="18.5" cy="9.5" r="2"/>
+    <path d="M12 22c-3.5 0-6-2.2-6-5.5 0-2.5 1.8-4 3.5-4 .7 0 1.8.5 2.5.5s1.8-.5 2.5-.5c1.7 0 3.5 1.5 3.5 4 0 3.3-2.5 5.5-6 5.5z"/>
+  </symbol>
+  <!-- Shield check (vaccination) -->
+  <symbol id="icon-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+    <polyline points="9 12 11 14 15 10"/>
+  </symbol>
+  <!-- Medical cross (checkup) -->
+  <symbol id="icon-medical" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <circle cx="12" cy="12" r="10"/>
+    <line x1="12" y1="8" x2="12" y2="16"/>
+    <line x1="8" y1="12" x2="16" y2="12"/>
+  </symbol>
+  <!-- Pill (medication) -->
+  <symbol id="icon-pill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10.5 20.5L3.5 13.5a5 5 0 017-7l7 7a5 5 0 01-7 7z"/>
+    <line x1="8.5" y1="15.5" x2="15.5" y2="8.5"/>
+  </symbol>
+  <!-- Person (owner) -->
+  <symbol id="icon-person" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+    <circle cx="12" cy="7" r="4"/>
+  </symbol>
+  <!-- Stethoscope (vet) -->
+  <symbol id="icon-stethoscope" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="17" cy="18" r="2.5"/>
+    <path d="M6 3v6a6 6 0 0012 0V3"/>
+    <path d="M12 15v1a2 2 0 004 0v-1"/>
+  </symbol>
+  <!-- Home (sitter) -->
+  <symbol id="icon-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+    <polyline points="9 22 9 12 15 12 15 22"/>
+  </symbol>
+  <!-- Clipboard list (health history) -->
+  <symbol id="icon-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/>
+    <rect x="8" y="2" width="8" height="4" rx="1"/>
+    <line x1="9" y1="11" x2="15" y2="11"/>
+    <line x1="9" y1="15" x2="13" y2="15"/>
+  </symbol>
+  <!-- Lock (tamper-proof) -->
+  <symbol id="icon-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+    <path d="M7 11V7a5 5 0 0110 0v4"/>
+  </symbol>
+  <!-- Users (shared access) -->
+  <symbol id="icon-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+    <circle cx="9" cy="7" r="4"/>
+    <path d="M23 21v-2a4 4 0 00-3-3.87"/>
+    <path d="M16 3.13a4 4 0 010 7.75"/>
+  </symbol>
+  <!-- Document (uploads) -->
+  <symbol id="icon-document" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+    <polyline points="14 2 14 8 20 8"/>
+    <line x1="16" y1="13" x2="8" y2="13"/>
+    <line x1="16" y1="17" x2="8" y2="17"/>
+  </symbol>
+  <!-- Transfer arrows (ownership transfer) -->
+  <symbol id="icon-transfer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="17 1 21 5 17 9"/>
+    <path d="M3 11V9a4 4 0 014-4h14"/>
+    <polyline points="7 23 3 19 7 15"/>
+    <path d="M21 13v2a4 4 0 01-4 4H3"/>
+  </symbol>
+  <!-- Arrow right (button) -->
+  <symbol id="icon-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="5" y1="12" x2="19" y2="12"/>
+    <polyline points="12 5 19 12 12 19"/>
+  </symbol>
+  <!-- Check circle (success) -->
+  <symbol id="icon-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
+    <polyline points="22 4 12 14.01 9 11.01"/>
+  </symbol>
+  <!-- Vet visits (marquee) -->
+  <symbol id="icon-heart-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+  </symbol>
+</svg>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner" style="max-width:1200px;margin:0 auto;padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:64px;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <svg width="26" height="26" style="color:var(--amber)"><use href="#icon-paw"/></svg>
+      <span style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--brown-dark);">Pawchart</span>
+    </div>
+    <div class="nav-links" style="display:flex;align-items:center;gap:24px;">
+      <a href="#features" style="font-size:0.9rem;font-weight:500;color:var(--brown-mid);text-decoration:none;transition:color 0.15s ease;" onmouseover="this.style.color='var(--amber)'" onmouseout="this.style.color='var(--brown-mid)'">Features</a>
+      <a href="#how-it-works" style="font-size:0.9rem;font-weight:500;color:var(--brown-mid);text-decoration:none;transition:color 0.15s ease;" onmouseover="this.style.color='var(--amber)'" onmouseout="this.style.color='var(--brown-mid)'">How it works</a>
+      <!-- Preview dropdown -->
+      <div style="position:relative;" id="preview-menu-wrap">
+        <button onclick="togglePreviewMenu()" style="display:inline-flex;align-items:center;gap:5px;font-size:0.9rem;font-weight:500;color:var(--brown-mid);background:none;border:none;cursor:pointer;padding:4px 0;transition:color 0.15s ease;" onmouseover="this.style.color='var(--amber)'" onmouseout="this.style.color='var(--brown-mid)'">
+          Preview
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div id="preview-dropdown" style="display:none;position:absolute;top:calc(100% + 10px);right:0;background:#fff;border-radius:14px;padding:8px;min-width:190px;box-shadow:0 4px 8px rgba(44,26,14,0.06),0 16px 40px rgba(44,26,14,0.12),0 0 0 1px rgba(44,26,14,0.06);z-index:200;">
+          <a href="dashboard.html" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;text-decoration:none;color:var(--brown-dark);font-size:0.875rem;font-weight:500;transition:background 0.1s ease;" onmouseover="this.style.background='var(--amber-pale)'" onmouseout="this.style.background=''">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--amber);flex-shrink:0;"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            Dashboard
+          </a>
+          <a href="profile.html" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;text-decoration:none;color:var(--brown-dark);font-size:0.875rem;font-weight:500;transition:background 0.1s ease;" onmouseover="this.style.background='var(--amber-pale)'" onmouseout="this.style.background=''">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--amber);flex-shrink:0;"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            Dog Profile
+          </a>
+          <a href="add-record.html" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;text-decoration:none;color:var(--brown-dark);font-size:0.875rem;font-weight:500;transition:background 0.1s ease;" onmouseover="this.style.background='var(--amber-pale)'" onmouseout="this.style.background=''">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--amber);flex-shrink:0;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Record
+          </a>
+          <a href="permissions.html" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;text-decoration:none;color:var(--brown-dark);font-size:0.875rem;font-weight:500;transition:background 0.1s ease;" onmouseover="this.style.background='var(--amber-pale)'" onmouseout="this.style.background=''">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--amber);flex-shrink:0;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Permissions
+          </a>
+        </div>
+      </div>
+      <a href="#waitlist" class="btn-primary" style="padding:10px 22px;font-size:0.9rem;">Join waitlist</a>
+    </div>
+    <!-- Mobile CTA only -->
+    <a href="#waitlist" class="btn-primary" style="display:none;padding:10px 20px;font-size:0.85rem;" id="nav-mobile-cta">Join waitlist</a>
+  </div>
+</nav>
+
+<!-- PREVIEW BANNER -->
+<div id="mobile-preview-strip" style="background:var(--amber-pale);border-bottom:1px solid rgba(217,123,42,0.2);padding:8px 20px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:sticky;top:65px;z-index:90;">
+  <div style="display:flex;align-items:center;gap:6px;width:max-content;margin:0 auto;max-width:100%;">
+    <span style="font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--amber);margin-right:6px;flex-shrink:0;">Preview:</span>
+    <a href="index.html" style="display:inline-flex;align-items:center;padding:5px 13px;border-radius:100px;background:var(--amber);border:1.5px solid var(--amber);text-decoration:none;color:#fff;font-size:0.8rem;font-weight:600;white-space:nowrap;">Landing</a>
+    <a href="dashboard.html" style="display:inline-flex;align-items:center;padding:5px 13px;border-radius:100px;background:#fff;border:1.5px solid rgba(217,123,42,0.25);text-decoration:none;color:var(--brown-mid);font-size:0.8rem;font-weight:500;white-space:nowrap;">Dashboard</a>
+    <a href="profile.html" style="display:inline-flex;align-items:center;padding:5px 13px;border-radius:100px;background:#fff;border:1.5px solid rgba(217,123,42,0.25);text-decoration:none;color:var(--brown-mid);font-size:0.8rem;font-weight:500;white-space:nowrap;">Dog Profile</a>
+    <a href="add-record.html" style="display:inline-flex;align-items:center;padding:5px 13px;border-radius:100px;background:#fff;border:1.5px solid rgba(217,123,42,0.25);text-decoration:none;color:var(--brown-mid);font-size:0.8rem;font-weight:500;white-space:nowrap;">Add Record</a>
+    <a href="permissions.html" style="display:inline-flex;align-items:center;padding:5px 13px;border-radius:100px;background:#fff;border:1.5px solid rgba(217,123,42,0.25);text-decoration:none;color:var(--brown-mid);font-size:0.8rem;font-weight:500;white-space:nowrap;">Permissions</a>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero-bg" style="padding:160px 32px 100px;text-align:center;">
+  <div style="max-width:760px;margin:0 auto;">
+    <div class="badge hero-badge" style="margin-bottom:24px;">Now accepting early access</div>
+    <h1 class="hero-h1" style="font-size:clamp(2.4rem,5vw,4.2rem);color:var(--brown-dark);margin-bottom:24px;">
+      Your dog's complete<br/><em class="gradient-text" style="font-style:italic;">health record</em>, forever.
+    </h1>
+    <p class="hero-sub" style="font-size:1.15rem;color:var(--brown-mid);max-width:560px;margin:0 auto 48px;line-height:1.7;">
+      Pawchart is the permanent, shareable health history for your dog — like Carfax, but for the ones who mean everything. Every vet visit, vaccine, and medication, all in one place.
+    </p>
+    <div class="hero-ctas" style="display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;">
+      <a href="#waitlist" class="btn-primary" style="font-size:1.05rem;padding:16px 36px;">
+        Get early access
+        <svg width="16" height="16"><use href="#icon-arrow-right"/></svg>
+      </a>
+      <a href="#how-it-works" class="btn-secondary">See how it works</a>
+    </div>
+    <p class="hero-note" style="margin-top:20px;font-size:0.82rem;color:#A89080;">Free to join. No credit card required.</p>
+  </div>
+
+  <!-- Mock dog profile card -->
+  <div class="hero-card" style="max-width:420px;margin:72px auto 0;position:relative;">
+    <!-- Floating badge -->
+    <div class="hero-floating-badge" style="position:absolute;top:-16px;right:-16px;z-index:10;background:#fff;border-radius:12px;padding:10px 16px;box-shadow:0 4px 16px rgba(44,26,14,0.12);display:flex;align-items:center;gap:8px;font-size:0.82rem;font-weight:600;color:var(--brown-dark);">
+      <span style="color:#22c55e;font-size:0.7rem;">●</span> Vaccinations up to date
+    </div>
+    <div class="profile-mock float-card">
+      <!-- Dog header -->
+      <div style="background:linear-gradient(135deg,#E8A050,#D97B2A);padding:28px 28px 20px;display:flex;align-items:center;gap:16px;">
+        <img src="https://placehold.co/72x72/c47820/ffffff?text=Dog" alt="Dog" style="width:72px;height:72px;border-radius:50%;border:3px solid rgba(255,255,255,0.4);object-fit:cover;flex-shrink:0;"/>
+        <div style="text-align:left;min-width:0;">
+          <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:#fff;">Biscuit</div>
+          <div style="font-size:0.85rem;color:rgba(255,255,255,0.8);">Golden Retriever · 4 years old</div>
+          <div style="font-size:0.78rem;color:rgba(255,255,255,0.65);margin-top:2px;">Microchip: 985141004123456</div>
+        </div>
+      </div>
+      <!-- Records -->
+      <div style="padding:20px 24px;display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--amber-pale);border-radius:12px;">
+          <div style="width:36px;height:36px;border-radius:10px;background:rgba(217,123,42,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--amber);">
+            <svg width="18" height="18"><use href="#icon-shield-check"/></svg>
+          </div>
+          <div style="text-align:left;min-width:0;">
+            <div style="font-size:0.88rem;font-weight:600;color:var(--brown-dark);">Rabies Vaccination</div>
+            <div style="font-size:0.78rem;color:var(--brown-light);">Mar 15, 2025 · Dr. Chen, Sunrise Vet</div>
+          </div>
+          <div style="margin-left:auto;font-size:0.72rem;font-weight:600;color:#22c55e;background:#dcfce7;padding:3px 10px;border-radius:100px;white-space:nowrap;">Current</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:#f9f9f7;border-radius:12px;">
+          <div style="width:36px;height:36px;border-radius:10px;background:rgba(44,26,14,0.06);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--brown-mid);">
+            <svg width="18" height="18"><use href="#icon-medical"/></svg>
+          </div>
+          <div style="text-align:left;min-width:0;">
+            <div style="font-size:0.88rem;font-weight:600;color:var(--brown-dark);">Annual Checkup</div>
+            <div style="font-size:0.78rem;color:var(--brown-light);">Feb 3, 2025 · Dr. Chen, Sunrise Vet</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:#f9f9f7;border-radius:12px;">
+          <div style="width:36px;height:36px;border-radius:10px;background:rgba(44,26,14,0.06);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--brown-mid);">
+            <svg width="18" height="18"><use href="#icon-pill"/></svg>
+          </div>
+          <div style="text-align:left;min-width:0;">
+            <div style="font-size:0.88rem;font-weight:600;color:var(--brown-dark);">Heartgard (Monthly)</div>
+            <div style="font-size:0.78rem;color:var(--brown-light);">Ongoing · Next dose Mar 30</div>
+          </div>
+          <div style="margin-left:auto;font-size:0.72rem;font-weight:600;color:#f59e0b;background:#fef3c7;padding:3px 10px;border-radius:100px;white-space:nowrap;">Soon</div>
+        </div>
+        <div style="padding-top:4px;display:flex;align-items:center;justify-content:space-between;">
+          <div style="font-size:0.78rem;color:#A89080;">3 of 24 records shown</div>
+          <div style="display:flex;gap:6px;">
+            <div style="width:28px;height:28px;border-radius:50%;background:var(--amber-pale);display:flex;align-items:center;justify-content:center;color:var(--amber);" title="Owner">
+              <svg width="14" height="14"><use href="#icon-person"/></svg>
+            </div>
+            <div style="width:28px;height:28px;border-radius:50%;background:var(--amber-pale);display:flex;align-items:center;justify-content:center;color:var(--amber);" title="Vet">
+              <svg width="14" height="14"><use href="#icon-stethoscope"/></svg>
+            </div>
+            <div style="width:28px;height:28px;border-radius:50%;background:var(--amber-pale);display:flex;align-items:center;justify-content:center;color:var(--amber);" title="Sitter">
+              <svg width="14" height="14"><use href="#icon-home"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE STRIP -->
+<div style="background:var(--brown-dark);padding:14px 0;overflow:hidden;white-space:nowrap;">
+  <div class="marquee-track" style="display:inline-flex;gap:40px;">
+    <span style="color:rgba(255,255,255,0.5);font-size:0.82rem;font-weight:500;">Vet visits</span>
+    <span style="color:var(--amber);font-size:0.82rem;">✦</span>
+    <span style="color:rgba(255,255,255,0.5);font-size:0.82rem;font-weight:500;">Vaccinations</span>
+    <span style="color:var(--amber);font-size:0.82rem;">✦</span>
+    <span style="color:rgba(255,255,255,0.5);font-size:0.82rem;font-weight:500;">Medications</span>
+    <span style="color:var(--amber);font-size:0.82rem;">✦</span>
+    <span style="color:rgba(255,255,255,0.5);font-size:0.82rem;font-weight:500;">Weight tracking</span>
+    <span style="color:var(--amber);font-size:0.82rem;">✦</span>
+    <span style="color:rgba(255,255,255,0.5);font-size:0.82rem;font-weight:500;">Grooming records</span>
+    <span style="color:var(--amber);font-size:0.82rem;">✦</span>
+    <span style="color:rgba(255,255,255,0.5);font-size:0.82rem;font-weight:500;">Documents</span>
+    <span style="color:var(--amber);font-size:0.82rem;">✦</span>
+    <span style="color:rgba(255,255,255,0.5);font-size:0.82rem;font-weight:500;">Behavioral notes</span>
+    <span style="color:var(--amber);font-size:0.82rem;">✦</span>
+    <span style="color:rgba(255,255,255,0.5);font-size:0.82rem;font-weight:500;">Ownership transfer</span>
+    <span style="color:var(--amber);font-size:0.82rem;">✦</span>
+    <!-- Duplicate for seamless loop -->
+    <span style="color:rgba(255,255,255,0.5);font-size:0.82rem;font-weight:500;">Vet visits</span>
+    <span style="color:var(--amber);font-size:0.82rem;">✦</span>
+    <span style="color:rgba(255,255,255,0.5);font-size:0.82rem;font-weight:500;">Vaccinations</span>
+    <span style="color:var(--amber);font-size:0.82rem;">✦</span>
+    <span style="color:rgba(255,255,255,0.5);font-size:0.82rem;font-weight:500;">Medications</span>
+    <span style="color:var(--amber);font-size:0.82rem;">✦</span>
+    <span style="color:rgba(255,255,255,0.5);font-size:0.82rem;font-weight:500;">Weight tracking</span>
+    <span style="color:var(--amber);font-size:0.82rem;">✦</span>
+    <span style="color:rgba(255,255,255,0.5);font-size:0.82rem;font-weight:500;">Grooming records</span>
+    <span style="color:var(--amber);font-size:0.82rem;">✦</span>
+    <span style="color:rgba(255,255,255,0.5);font-size:0.82rem;font-weight:500;">Documents</span>
+    <span style="color:var(--amber);font-size:0.82rem;">✦</span>
+    <span style="color:rgba(255,255,255,0.5);font-size:0.82rem;font-weight:500;">Behavioral notes</span>
+    <span style="color:var(--amber);font-size:0.82rem;">✦</span>
+    <span style="color:rgba(255,255,255,0.5);font-size:0.82rem;font-weight:500;">Ownership transfer</span>
+    <span style="color:var(--amber);font-size:0.82rem;">✦</span>
+  </div>
+</div>
+
+<!-- SOCIAL PROOF STRIP -->
+<div style="background:var(--amber-pale);border-top:1px solid rgba(217,123,42,0.15);border-bottom:1px solid rgba(217,123,42,0.15);padding:20px 32px;">
+  <div class="social-proof-inner" style="max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:48px;flex-wrap:wrap;">
+    <div style="text-align:center;">
+      <div class="gradient-text" style="font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;">1 in 3</div>
+      <div style="font-size:0.82rem;color:var(--brown-light);">dogs lose their medical history when rehomed</div>
+    </div>
+    <div class="social-divider" style="width:1px;height:40px;background:rgba(217,123,42,0.2);"></div>
+    <div style="text-align:center;">
+      <div class="gradient-text" style="font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;">65M+</div>
+      <div style="font-size:0.82rem;color:var(--brown-light);">dog-owning households in the US</div>
+    </div>
+    <div class="social-divider" style="width:1px;height:40px;background:rgba(217,123,42,0.2);"></div>
+    <div style="text-align:center;">
+      <div class="gradient-text" style="font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;">$0</div>
+      <div style="font-size:0.82rem;color:var(--brown-light);">free forever for basic profiles</div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features" class="section-pad" style="padding:100px 32px;">
+  <div style="max-width:1100px;margin:0 auto;">
+    <div style="text-align:center;margin-bottom:64px;" class="reveal">
+      <div class="badge" style="margin-bottom:16px;">Everything in one place</div>
+      <h2 style="font-size:clamp(2rem,3.5vw,2.8rem);color:var(--brown-dark);margin-bottom:16px;">Built for real dog owners</h2>
+      <p style="font-size:1.05rem;color:var(--brown-mid);max-width:500px;margin:0 auto;">Not a generic health app. Not a vet portal. A permanent home for your dog's entire story.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;">
+
+      <div class="card reveal" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="icon-wrap" style="color:var(--amber);">
+          <svg width="26" height="26"><use href="#icon-clipboard"/></svg>
+        </div>
+        <h3 style="font-size:1.2rem;color:var(--brown-dark);">Complete health history</h3>
+        <p style="font-size:0.92rem;color:var(--brown-mid);">Log vet visits, vaccines, medications, weight, grooming appointments, and behavioral notes. Every detail, forever preserved.</p>
+      </div>
+
+      <div class="card reveal" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="icon-wrap" style="color:var(--amber);">
+          <svg width="26" height="26"><use href="#icon-lock"/></svg>
+        </div>
+        <h3 style="font-size:1.2rem;color:var(--brown-dark);">Tamper-proof records</h3>
+        <p style="font-size:0.92rem;color:var(--brown-mid);">Once a record is logged, it can't be deleted or altered. Just like Carfax — a history you can actually trust, whether you're buying, selling, or adopting.</p>
+      </div>
+
+      <div class="card reveal" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="icon-wrap" style="color:var(--amber);">
+          <svg width="26" height="26"><use href="#icon-users"/></svg>
+        </div>
+        <h3 style="font-size:1.2rem;color:var(--brown-dark);">Shared with the right people</h3>
+        <p style="font-size:0.92rem;color:var(--brown-mid);">Invite your vet, pet sitter, or dog walker. Each person gets role-appropriate access — no oversharing, no under-sharing.</p>
+      </div>
+
+      <div class="card reveal" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="icon-wrap" style="color:var(--amber);">
+          <svg width="26" height="26"><use href="#icon-document"/></svg>
+        </div>
+        <h3 style="font-size:1.2rem;color:var(--brown-dark);">Document uploads</h3>
+        <p style="font-size:0.92rem;color:var(--brown-mid);">Attach vet reports, X-rays, vaccination certificates, and insurance docs. Everything is organized and searchable — not buried in email.</p>
+      </div>
+
+      <div class="card reveal" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="icon-wrap" style="color:var(--amber);">
+          <svg width="26" height="26"><use href="#icon-transfer"/></svg>
+        </div>
+        <h3 style="font-size:1.2rem;color:var(--brown-dark);">Ownership transfer</h3>
+        <p style="font-size:0.92rem;color:var(--brown-mid);">Rehoming? The record transfers with your dog — via invite link or microchip number. The new owner gets the full history, nothing is lost.</p>
+      </div>
+
+      <div class="card reveal" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="icon-wrap" style="color:var(--amber);">
+          <svg width="26" height="26"><use href="#icon-paw"/></svg>
+        </div>
+        <h3 style="font-size:1.2rem;color:var(--brown-dark);">Unlimited dogs</h3>
+        <p style="font-size:0.92rem;color:var(--brown-mid);">Whether you have one pup or a full house, every dog gets their own profile. No per-dog pricing, no artificial limits.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works" class="section-pad" style="padding:100px 32px;background:var(--amber-pale);">
+  <div style="max-width:900px;margin:0 auto;">
+    <div style="text-align:center;margin-bottom:64px;" class="reveal">
+      <div class="badge" style="margin-bottom:16px;">Simple by design</div>
+      <h2 style="font-size:clamp(2rem,3.5vw,2.8rem);color:var(--brown-dark);">Up and running in minutes</h2>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:32px;">
+
+      <div class="card reveal" style="display:flex;align-items:flex-start;gap:24px;">
+        <div class="step-num">1</div>
+        <div>
+          <h3 style="font-size:1.15rem;color:var(--brown-dark);margin-bottom:8px;">Create your dog's profile</h3>
+          <p style="font-size:0.92rem;color:var(--brown-mid);margin:0;">Add your dog's name, breed, birthday, and microchip number. Takes 60 seconds. Your dog now has a permanent home on Pawchart.</p>
+        </div>
+      </div>
+
+      <div class="card reveal" style="display:flex;align-items:flex-start;gap:24px;">
+        <div class="step-num">2</div>
+        <div>
+          <h3 style="font-size:1.15rem;color:var(--brown-dark);margin-bottom:8px;">Log health events as they happen</h3>
+          <p style="font-size:0.92rem;color:var(--brown-mid);margin:0;">After every vet visit, vaccination, or medication change — add a record. Attach documents, notes, and photos. It builds automatically over time.</p>
+        </div>
+      </div>
+
+      <div class="card reveal" style="display:flex;align-items:flex-start;gap:24px;">
+        <div class="step-num">3</div>
+        <div>
+          <h3 style="font-size:1.15rem;color:var(--brown-dark);margin-bottom:8px;">Share with your care team</h3>
+          <p style="font-size:0.92rem;color:var(--brown-mid);margin:0;">Invite your vet before an appointment, your sitter before a trip, or a new owner when you rehome. The right people always have the right info.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIAL / QUOTE -->
+<section class="section-pad" style="padding:100px 32px;">
+  <div style="max-width:700px;margin:0 auto;text-align:center;" class="reveal">
+    <div style="display:flex;justify-content:center;margin-bottom:24px;">
+      <div style="width:56px;height:56px;border-radius:16px;background:var(--amber-pale);display:flex;align-items:center;justify-content:center;color:var(--amber);">
+        <svg width="28" height="28"><use href="#icon-paw"/></svg>
+      </div>
+    </div>
+    <blockquote class="testimonial" style="display:inline-block;text-align:left;max-width:580px;">
+      <p style="font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--brown-dark);margin:0 0 20px;line-height:1.5;">"When we adopted our dog, we knew almost nothing about his past. I wish something like Pawchart had existed — the vet visits alone would have saved us thousands."</p>
+      <footer style="font-size:0.88rem;color:var(--brown-light);font-weight:600;">— Early beta tester, dog owner of 8 years</footer>
+    </blockquote>
+  </div>
+</section>
+
+<!-- WAITLIST CTA -->
+<section id="waitlist" class="section-pad" style="padding:100px 32px;background:linear-gradient(135deg,#2C1A0E 0%,#4A2810 100%);position:relative;overflow:hidden;">
+  <div style="position:absolute;top:-80px;right:-80px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(217,123,42,0.25),transparent 70%);pointer-events:none;"></div>
+  <div style="position:absolute;bottom:-60px;left:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(240,160,80,0.15),transparent 70%);pointer-events:none;"></div>
+
+  <div style="max-width:640px;margin:0 auto;text-align:center;position:relative;z-index:1;" class="reveal">
+    <div style="display:flex;justify-content:center;margin-bottom:20px;">
+      <div style="width:64px;height:64px;border-radius:20px;background:rgba(217,123,42,0.2);display:flex;align-items:center;justify-content:center;color:var(--amber-light);">
+        <svg width="32" height="32"><use href="#icon-paw"/></svg>
+      </div>
+    </div>
+    <h2 style="font-size:clamp(2rem,3.5vw,2.8rem);color:#fff;margin-bottom:16px;">Your dog's history starts today.</h2>
+    <p style="font-size:1.05rem;color:rgba(255,255,255,0.65);margin-bottom:48px;line-height:1.7;">Join the waitlist and be the first to know when Pawchart opens. Early members get free premium access for life.</p>
+    <form onsubmit="handleWaitlist(event)" class="waitlist-form" style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
+      <input
+        type="email"
+        id="waitlist-email"
+        class="waitlist-input"
+        placeholder="your@email.com"
+        required
+        style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.2);color:#fff;"
+      />
+      <button type="submit" class="btn-primary" style="white-space:nowrap;">
+        Join the waitlist
+      </button>
+    </form>
+    <div id="waitlist-success" style="display:none;margin-top:20px;font-size:0.95rem;color:rgba(255,255,255,0.8);display:none;align-items:center;justify-content:center;gap:8px;">
+      <svg width="20" height="20" style="color:#4ade80;flex-shrink:0;"><use href="#icon-check-circle"/></svg>
+      You're on the list! We'll be in touch soon.
+    </div>
+    <p style="margin-top:20px;font-size:0.8rem;color:rgba(255,255,255,0.4);">No spam. Unsubscribe anytime.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer style="padding:40px 32px;border-top:1px solid rgba(44,26,14,0.08);">
+  <div class="footer-inner" style="max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <svg width="22" height="22" style="color:var(--amber);"><use href="#icon-paw"/></svg>
+      <span style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--brown-dark);">Pawchart</span>
+    </div>
+    <p style="font-size:0.82rem;color:#A89080;margin:0;">© 2026 Pawchart. All rights reserved.</p>
+    <div style="display:flex;gap:20px;">
+      <a href="#" style="font-size:0.82rem;color:#A89080;text-decoration:none;transition:color 0.15s;" onmouseover="this.style.color='var(--amber)'" onmouseout="this.style.color='#A89080'">Privacy</a>
+      <a href="#" style="font-size:0.82rem;color:#A89080;text-decoration:none;transition:color 0.15s;" onmouseover="this.style.color='var(--amber)'" onmouseout="this.style.color='#A89080'">Terms</a>
+      <a href="#" style="font-size:0.82rem;color:#A89080;text-decoration:none;transition:color 0.15s;" onmouseover="this.style.color='var(--amber)'" onmouseout="this.style.color='#A89080'">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Show mobile nav CTA on small screens
+  (function() {
+    const mobileCta = document.getElementById('nav-mobile-cta');
+    const strip = document.getElementById('mobile-preview-strip');
+    function checkWidth() {
+      const mobile = window.innerWidth <= 640;
+      mobileCta.style.display = mobile ? 'flex' : 'none';
+      strip.style.display = mobile ? 'block' : 'none';
+    }
+    checkWidth();
+    window.addEventListener('resize', checkWidth);
+  })();
+
+  // Preview dropdown
+  function togglePreviewMenu() {
+    const dd = document.getElementById('preview-dropdown');
+    dd.style.display = dd.style.display === 'none' ? 'block' : 'none';
+  }
+  document.addEventListener('click', function(e) {
+    const wrap = document.getElementById('preview-menu-wrap');
+    if (wrap && !wrap.contains(e.target)) {
+      document.getElementById('preview-dropdown').style.display = 'none';
+    }
+  });
+
+  // SVG paw particle system in hero
+  const heroSection = document.querySelector('.hero-bg');
+  heroSection.style.position = 'relative';
+  heroSection.style.overflow = 'hidden';
+  for (let i = 0; i < 8; i++) {
+    const size = Math.round(12 + Math.random() * 10);
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    el.setAttribute('width', size);
+    el.setAttribute('height', size);
+    el.setAttribute('viewBox', '0 0 24 24');
+    el.setAttribute('fill', 'currentColor');
+    el.setAttribute('class', 'paw-particle');
+    el.innerHTML = '<use href="#icon-paw"/>';
+    el.style.left = Math.random() * 100 + '%';
+    el.style.animationDuration = (7 + Math.random() * 8) + 's';
+    el.style.animationDelay = (Math.random() * 10) + 's';
+    heroSection.appendChild(el);
+  }
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Waitlist form
+  function handleWaitlist(e) {
+    e.preventDefault();
+    const success = document.getElementById('waitlist-success');
+    success.style.display = 'flex';
+    document.getElementById('waitlist-email').value = '';
+  }
+
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+</body>
+</html>
