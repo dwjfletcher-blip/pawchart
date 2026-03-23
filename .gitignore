@@ -1,4 +1,7 @@
 node_modules/
 temporary screenshots/
-*.png
 .DS_Store
+*.png
+!jill-cropped.png
+
+.vercel
